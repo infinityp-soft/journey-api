@@ -405,6 +405,19 @@ model VisaDocument {
   @@map("visa_documents")
 }
 
+/// Singleton: heading/description above the visa guides on the public Visa page.
+model VisaPageSettings {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  guidesTitleEn       String?  @map("guides_title_en")
+  guidesTitleTh       String?  @map("guides_title_th")
+  guidesDescriptionEn String?  @map("guides_description_en")
+  guidesDescriptionTh String?  @map("guides_description_th")
+  isSingleton         Boolean  @unique @default(true) @map("is_singleton")
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("visa_page_settings")
+}
+
 // ---------------------------------------------------------------------------
 // Testimonials
 // ---------------------------------------------------------------------------

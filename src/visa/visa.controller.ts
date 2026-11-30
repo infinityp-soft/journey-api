@@ -26,8 +26,15 @@ import { PoliciesGuard } from '../auth/casl/policies.guard';
 import { Public } from '../common/decorators/public.decorator';
 import { ApiPaginatedOkResponse } from '../common/dto/paginated-response.dto';
 import { VisaQueryDto } from './dto/visa-query.dto';
-import { CreateVisaServiceDto, UpdateVisaServiceDto } from './dto/visa.dto';
-import { VisaServiceResponseDto } from './dto/visa-response.dto';
+import {
+  CreateVisaServiceDto,
+  UpdateVisaPageDto,
+  UpdateVisaServiceDto,
+} from './dto/visa.dto';
+import {
+  VisaPageSettingsResponseDto,
+  VisaServiceResponseDto,
+} from './dto/visa-response.dto';
 import { VisaService } from './visa.service';
 
 @ApiTags('visa')
@@ -42,6 +49,33 @@ export class VisaController {
   @ApiOkResponse({ type: [VisaServiceResponseDto] })
   findPublic() {
     return this.service.findPublic();
+  }
+
+  // --- Page settings (singleton) — declared before `:id` ---
+  @Public()
+  @Get('page-settings/public')
+  @ApiOperation({ summary: 'Get Visa page settings (public)' })
+  @ApiOkResponse({ type: VisaPageSettingsResponseDto })
+  getPagePublic() {
+    return this.service.getPageSettings();
+  }
+
+  @Get('page-settings')
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies(can(Action.Read, 'VisaService'))
+  @ApiOperation({ summary: 'Get Visa page settings' })
+  @ApiOkResponse({ type: VisaPageSettingsResponseDto })
+  getPage() {
+    return this.service.getPageSettings();
+  }
+
+  @Patch('page-settings')
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies(can(Action.Update, 'VisaService'))
+  @ApiOperation({ summary: 'Update the heading/description above the visa guides' })
+  @ApiOkResponse({ type: VisaPageSettingsResponseDto })
+  updatePage(@Body() dto: UpdateVisaPageDto) {
+    return this.service.updatePageSettings(dto);
   }
 
   @Post()

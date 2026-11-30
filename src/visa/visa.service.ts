@@ -4,7 +4,11 @@ import { SimpleStatus } from '../common/enums';
 import { buildWhere } from '../common/crud/build-where';
 import { PrismaService } from '../prisma/prisma.service';
 import { VisaQueryDto } from './dto/visa-query.dto';
-import { CreateVisaServiceDto, UpdateVisaServiceDto } from './dto/visa.dto';
+import {
+  CreateVisaServiceDto,
+  UpdateVisaPageDto,
+  UpdateVisaServiceDto,
+} from './dto/visa.dto';
 
 const VISA_INCLUDE = {
   headerImage: true,
@@ -99,5 +103,28 @@ export class VisaService {
   async remove(id: string) {
     await this.findOne(id);
     await this.prisma.visaService.delete({ where: { id } });
+  }
+
+  /** Singleton settings for the public Visa page (heading/description above the guides). */
+  async getPageSettings() {
+    const existing = await this.prisma.visaPageSettings.findFirst();
+    if (existing) return existing;
+    return this.prisma.visaPageSettings.create({ data: {} });
+  }
+
+  async updatePageSettings(dto: UpdateVisaPageDto) {
+    const settings = await this.getPageSettings();
+    // Blank text is stored as null so the website falls back to its default text.
+    const text = (value?: string | null) =>
+      value === undefined ? undefined : value?.trim() || null;
+    return this.prisma.visaPageSettings.update({
+      where: { id: settings.id },
+      data: {
+        guidesTitleEn: text(dto.guidesTitleEn),
+        guidesTitleTh: text(dto.guidesTitleTh),
+        guidesDescriptionEn: text(dto.guidesDescriptionEn),
+        guidesDescriptionTh: text(dto.guidesDescriptionTh),
+      },
+    });
   }
 }
