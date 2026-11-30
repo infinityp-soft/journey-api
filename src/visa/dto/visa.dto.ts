@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -79,3 +80,30 @@ export class CreateVisaServiceDto {
 }
 
 export class UpdateVisaServiceDto extends PartialType(CreateVisaServiceDto) {}
+
+/** Heading and description above the visa guides; null/empty = the website's default text. */
+export class UpdateVisaPageDto {
+  @ApiPropertyOptional({ nullable: true, maxLength: 200 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  guidesTitleEn?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 200 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  guidesTitleTh?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 1000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  guidesDescriptionEn?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, maxLength: 1000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  guidesDescriptionTh?: string | null;
+}

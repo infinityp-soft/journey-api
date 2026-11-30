@@ -59,3 +59,23 @@ export class VisaServiceResponseDto {
   @ApiProperty({ type: [VisaDocumentResponseDto] })
   documents: VisaDocumentResponseDto[];
 }
+
+export class VisaPageSettingsResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  guidesTitleEn: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  guidesTitleTh: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  guidesDescriptionEn: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  guidesDescriptionTh: string | null;
+
+  @ApiProperty()
+  updatedAt: Date;
+}
